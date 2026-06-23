@@ -1,0 +1,56 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://49.233.169.30:3306/edupro?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 101519
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5                # 初始化连接数
+      min-idle: 5                     # 最小空闲连接数
+      max-active: 20                  # 最大活动连接数
+      max-wait: 60000                 # 获取连接的最大等待时间（毫秒）
+      validation-query: SELECT 1      # 连接验证查询
+      test-on-borrow: true            # 从连接池获取连接时是否进行验证
+      test-while-idle: true           # 空闲时是否进行验证
+      time-between-eviction-runs-millis: 60000  # 进行空闲连接检测的时间间隔（毫秒）
+      min-evictable-idle-time-millis: 300000     # 最小可驱逐空闲时间（毫秒）
+      max-open-prepared-statements: 20             # 最大打开的 prepared statements 数量
+      
+
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+# JWT配置
+jwt:
+  secret: zkukcqo7siVTlMc2HKW3NCmls9Uo7R3rBmawUpHPz6k= # 密钥不能带有特殊字符
+  expiration: 86400000 # 24小时过期
+
+# OAuth配置
+oauth:
+  wechat:
+    app-id: your-wechat-app-id
+    app-secret: your-wechat-app-secret
+    redirect-uri: http://localhost:8080/api/oauth/wechat/callback
+  qq:
+    app-id: your-qq-app-id
+    app-secret: your-qq-app-secret
+    redirect-uri: http://localhost:8080/api/oauth/qq/callback
+
+# Quartz配置
+quartz:
+  job-store-type: jdbc
+  jdbc:
+    initialize-schema: always

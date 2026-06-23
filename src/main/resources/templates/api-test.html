@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPro API 测试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .auth-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .api-section {
+            background: white;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .section-header {
+            background-color: #4a90e2;
+            color: white;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        
+        .section-header:hover {
+            background-color: #357abd;
+        }
+        
+        .section-content {
+            padding: 20px;
+            display: none;
+        }
+        
+        .section-content.active {
+            display: block;
+        }
+        
+        .api-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .api-header {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .method-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .method-get { background-color: #28a745; }
+        .method-post { background-color: #007bff; }
+        .method-put { background-color: #ffc107; color: #333; }
+        .method-delete { background-color: #dc3545; }
+        
+        .api-body {
+            padding: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .response-section {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .response-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        
+        .response-content {
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .token-display {
+            background-color: #e7f3ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s;
+        }
+        
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 EduPro API 测试工具</h1>
+            <p>完整的后端API接口测试平台</p>
+        </div>
+        
+        <!-- 认证部分 -->
+        <div class="auth-section">
+            <h3>🔐 用户认证</h3>
+            <div class="grid">
+                <div>
+                    <h4>注册</h4>
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="registerUsername" placeholder="输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" id="registerEmail" placeholder="输入邮箱">
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="registerPassword" placeholder="输入密码">
+                    </div>
+                    <button class="btn btn-primary" onclick="register()">注册</button>
+                </div>
+                <div>
+                    <h4>登录</h4>
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="loginUsername" placeholder="输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="loginPassword" placeholder="输入密码">
+                    </div>
+                    <button class="btn btn-success" onclick="login()">登录</button>
+                </div>
+            </div>
+            <div id="tokenDisplay" class="token-display" style="display: none;">
+                <strong>JWT Token:</strong>
+                <div id="tokenValue"></div>
+            </div>
+        </div>
+        
+        <!-- API测试部分 -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('userApis')">
+                <span>👤 用户管理 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="userApis">
+                <!-- 获取当前用户信息 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/users/profile</span>
+                        </div>
+                        <span>获取当前用户信息</span>
+                    </div>
+                    <div class="api-body">
+                        <button class="btn btn-primary" onclick="getCurrentUserProfile()">发送请求</button>
+                        <div id="getCurrentUserProfile-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 更新用户信息 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-put">PUT</span>
+                            <span>/api/users/profile</span>
+                        </div>
+                        <span>更新当前用户信息</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" id="updateUsername" placeholder="新用户名">
+                        </div>
+                        <div class="form-group">
+                            <label>邮箱</label>
+                            <input type="email" id="updateEmail" placeholder="新邮箱">
+                        </div>
+                        <button class="btn btn-primary" onclick="updateUserProfile()">发送请求</button>
+                        <div id="updateUserProfile-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 根据ID获取用户 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/users/{id}</span>
+                        </div>
+                        <span>根据ID获取用户</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>用户ID</label>
+                            <input type="number" id="getUserId" placeholder="输入用户ID">
+                        </div>
+                        <button class="btn btn-primary" onclick="getUserById()">发送请求</button>
+                        <div id="getUserById-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 题目管理 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('questionApis')">
+                <span>📝 题目管理 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="questionApis">
+                <!-- 创建题目 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-post">POST</span>
+                            <span>/api/questions</span>
+                        </div>
+                        <span>创建题目</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>题目内容</label>
+                            <textarea id="questionContent" placeholder="输入题目内容"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>科目</label>
+                            <select id="questionSubject">
+                                <option value="数学">数学</option>
+                                <option value="语文">语文</option>
+                                <option value="英语">英语</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>年级</label>
+                            <input type="text" id="questionGrade" placeholder="如：高一">
+                        </div>
+                        <div class="form-group">
+                            <label>题型</label>
+                            <input type="text" id="questionType" placeholder="如：选择题">
+                        </div>
+                        <div class="form-group">
+                            <label>答案</label>
+                            <input type="text" id="questionAnswer" placeholder="输入答案">
+                        </div>
+                        <button class="btn btn-primary" onclick="createQuestion()">发送请求</button>
+                        <div id="createQuestion-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 获取所有题目 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/questions</span>
+                        </div>
+                        <span>获取所有题目</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>页码</label>
+                                <input type="number" id="questionsPage" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>每页数量</label>
+                                <input type="number" id="questionsSize" value="10" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getAllQuestions()">发送请求</button>
+                        <div id="getAllQuestions-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 根据科目获取题目 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/questions/subject/{subject}</span>
+                        </div>
+                        <span>根据科目获取题目</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>科目</label>
+                            <select id="searchSubject">
+                                <option value="数学">数学</option>
+                                <option value="语文">语文</option>
+                                <option value="英语">英语</option>
+                            </select>
+                        </div>
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>页码</label>
+                                <input type="number" id="subjectPage" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>每页数量</label>
+                                <input type="number" id="subjectSize" value="10" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getQuestionsBySubject()">发送请求</button>
+                        <div id="getQuestionsBySubject-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 获取随机题目 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/questions/random</span>
+                        </div>
+                        <span>获取随机题目</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>数量</label>
+                                <input type="number" id="randomCount" value="10" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>科目</label>
+                                <select id="randomSubject">
+                                    <option value="数学">数学</option>
+                                    <option value="语文">语文</option>
+                                    <option value="英语">英语</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>难度（可选）</label>
+                            <select id="randomDifficulty">
+                                <option value="">不限</option>
+                                <option value="简单">简单</option>
+                                <option value="中等">中等</option>
+                                <option value="困难">困难</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="getRandomQuestions()">发送请求</button>
+                        <div id="getRandomQuestions-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 练习记录 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('practiceApis')">
+                <span>🎯 练习记录 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="practiceApis">
+                <!-- 提交练习 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-post">POST</span>
+                            <span>/api/practice/submit</span>
+                        </div>
+                        <span>提交练习答案</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>题目ID</label>
+                            <input type="number" id="practiceQuestionId" placeholder="输入题目ID">
+                        </div>
+                        <div class="form-group">
+                            <label>用户答案</label>
+                            <input type="text" id="practiceUserAnswer" placeholder="输入答案">
+                        </div>
+                        <button class="btn btn-primary" onclick="submitPractice()">发送请求</button>
+                        <div id="submitPractice-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 获取练习历史 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/practice/history</span>
+                        </div>
+                        <span>获取练习历史</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>页码</label>
+                                <input type="number" id="practiceHistoryPage" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>每页数量</label>
+                                <input type="number" id="practiceHistorySize" value="10" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getPracticeHistory()">发送请求</button>
+                        <div id="getPracticeHistory-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 获取错题 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/practice/mistakes</span>
+                        </div>
+                        <span>获取错题</span>
+                    </div>
+                    <div class="api-body">
+                        <button class="btn btn-primary" onclick="getUserMistakes()">发送请求</button>
+                        <div id="getUserMistakes-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 爬虫管理 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('crawlerApis')">
+                <span>🕷️ 爬虫管理 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="crawlerApis">
+                <!-- 启动爬虫 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-post">POST</span>
+                            <span>/spider/start</span>
+                        </div>
+                        <span>启动爬虫任务</span>
+                    </div>
+                    <div class="api-body">
+                        <button class="btn btn-primary" onclick="startCrawler()">发送请求</button>
+                        <div id="startCrawler-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 获取爬虫进度 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/spider/progress</span>
+                        </div>
+                        <span>获取爬虫进度</span>
+                    </div>
+                    <div class="api-body">
+                        <button class="btn btn-primary" onclick="getCrawlerProgress()">发送请求</button>
+                        <div id="getCrawlerProgress-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 试卷生成 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('paperApis')">
+                <span>📄 试卷生成 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="paperApis">
+                <!-- 生成试卷 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/paper/generate</span>
+                        </div>
+                        <span>生成试卷</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>科目</label>
+                                <select id="paperSubject">
+                                    <option value="数学">数学</option>
+                                    <option value="语文">语文</option>
+                                    <option value="英语">英语</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>年级</label>
+                                <input type="text" id="paperGrade" value="高一" placeholder="如：高一">
+                            </div>
+                        </div>
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>题型</label>
+                                <input type="text" id="paperQuestionType" value="选择题" placeholder="如：选择题,填空题">
+                            </div>
+                            <div class="form-group">
+                                <label>数量</label>
+                                <input type="number" id="paperQuantity" value="10" min="1">
+                            </div>
+                        </div>
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>文件类型</label>
+                                <select id="paperFileType">
+                                    <option value="html">HTML</option>
+                                    <option value="word">Word</option>
+                                    <option value="pdf">PDF</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>模板</label>
+                                <input type="text" id="paperTemplate" value="default" placeholder="模板名称">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>标题</label>
+                            <input type="text" id="paperTitle" placeholder="试卷标题（可选）">
+                        </div>
+                        <button class="btn btn-primary" onclick="generatePaper()">生成试卷</button>
+                        <div id="generatePaper-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 统计分析 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('statisticsApis')">
+                <span>📊 统计分析 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="statisticsApis">
+                <!-- 获取用户统计 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/statistics</span>
+                        </div>
+                        <span>获取用户统计数据</span>
+                    </div>
+                    <div class="api-body">
+                        <button class="btn btn-primary" onclick="getUserStatistics()">发送请求</button>
+                        <div id="getUserStatistics-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 按日期范围获取统计 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/statistics/date-range</span>
+                        </div>
+                        <span>按日期范围获取统计</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>开始日期</label>
+                                <input type="date" id="statsStartDate">
+                            </div>
+                            <div class="form-group">
+                                <label>结束日期</label>
+                                <input type="date" id="statsEndDate">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getUserStatisticsByDateRange()">发送请求</button>
+                        <div id="getUserStatisticsByDateRange-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 错题管理 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('mistakeApis')">
+                <span>❌ 错题管理 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="mistakeApis">
+                <!-- 获取用户错题 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/mistakes</span>
+                        </div>
+                        <span>获取用户错题</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>页码</label>
+                                <input type="number" id="mistakesPage" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>每页数量</label>
+                                <input type="number" id="mistakesSize" value="10" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getUserMistakesPage()">发送请求</button>
+                        <div id="getUserMistakesPage-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 删除错题 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-delete">DELETE</span>
+                            <span>/api/mistakes/{questionId}</span>
+                        </div>
+                        <span>删除错题</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>题目ID</label>
+                            <input type="number" id="removeMistakeQuestionId" placeholder="输入题目ID">
+                        </div>
+                        <button class="btn btn-primary" onclick="removeMistake()">发送请求</button>
+                        <div id="removeMistake-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 检查是否为错题 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/mistakes/check/{questionId}</span>
+                        </div>
+                        <span>检查是否为错题</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="form-group">
+                            <label>题目ID</label>
+                            <input type="number" id="checkMistakeQuestionId" placeholder="输入题目ID">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkMistakeExists()">发送请求</button>
+                        <div id="checkMistakeExists-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 爬取题目管理 API -->
+        <div class="api-section">
+            <div class="section-header" onclick="toggleSection('crawledQuestionApis')">
+                <span>🔍 爬取题目 API</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="section-content" id="crawledQuestionApis">
+                <!-- 获取所有爬取题目 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/crawled-questions</span>
+                        </div>
+                        <span>获取所有爬取题目</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>页码</label>
+                                <input type="number" id="crawledQuestionsPage" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>每页数量</label>
+                                <input type="number" id="crawledQuestionsSize" value="10" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getAllCrawledQuestions()">发送请求</button>
+                        <div id="getAllCrawledQuestions-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 按科目和年级筛选 -->
+                <div class="api-item">
+                    <div class="api-header">
+                        <div>
+                            <span class="method-badge method-get">GET</span>
+                            <span>/api/crawled-questions/filter</span>
+                        </div>
+                        <span>按科目和年级筛选题目</span>
+                    </div>
+                    <div class="api-body">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>科目</label>
+                                <select id="crawledFilterSubject">
+                                    <option value="数学">数学</option>
+                                    <option value="语文">语文</option>
+                                    <option value="英语">英语</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>年级</label>
+                                <input type="text" id="crawledFilterGrade" value="高一" placeholder="如：高一">
+                            </div>
+                        </div>
+                        <div class="grid">
+                            <div class="form-group">
+                                <label>页码</label>
+                                <input type="number" id="crawledFilterPage" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>每页数量</label>
+                                <input type="number" id="crawledFilterSize" value="10" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getCrawledQuestionsByFilter()">发送请求</button>
+                        <div id="getCrawledQuestionsByFilter-response" class="response-section" style="display: none;">
+                            <div class="response-header">响应结果:</div>
+                            <div class="response-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = '';
+        const baseUrl = 'http://localhost:8080';
+        
+        // 切换section显示/隐藏
+        function toggleSection(sectionId) {
+            const content = document.getElementById(sectionId);
+            const icon = content.previousElementSibling.querySelector('.toggle-icon');
+            
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                icon.classList.remove('rotated');
+            } else {
+                content.classList.add('active');
+                icon.classList.add('rotated');
+            }
+        }
+        
+        // 通用请求函数
+        async function makeRequest(url, method = 'GET', body = null, needAuth = false) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+            
+            if (needAuth && authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+            
+            try {
+                const response = await fetch(baseUrl + url, options);
+                const responseText = await response.text();
+                
+                let responseData;
+                try {
+                    responseData = JSON.parse(responseText);
+                } catch (e) {
+                    responseData = responseText;
+                }
+                
+                return {
+                    status: response.status,
+                    statusText: response.statusText,
+                    data: responseData
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    statusText: 'Network Error',
+                    data: error.message
+                };
+            }
+        }
+        
+        // 显示响应结果
+        function showResponse(elementId, response) {
+            const responseElement = document.getElementById(elementId + '-response');
+            const contentElement = responseElement.querySelector('.response-content');
+            
+            const responseText = `状态码: ${response.status} ${response.statusText}\n\n${JSON.stringify(response.data, null, 2)}`;
+            contentElement.textContent = responseText;
+            responseElement.style.display = 'block';
+        }
+        
+        // 注册
+        async function register() {
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (!username || !email || !password) {
+                alert('请填写所有字段');
+                return;
+            }
+            
+            const response = await makeRequest('/api/auth/register', 'POST', {
+                username: username,
+                email: email,
+                password: password
+            });
+            
+            if (response.status === 200 && response.data.token) {
+                authToken = response.data.token;
+                document.getElementById('tokenDisplay').style.display = 'block';
+                document.getElementById('tokenValue').textContent = authToken;
+                alert('注册成功！');
+            } else {
+                alert('注册失败: ' + JSON.stringify(response.data));
+            }
+        }
+        
+        // 登录
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                alert('请填写用户名和密码');
+                return;
+            }
+            
+            const response = await makeRequest('/api/auth/login', 'POST', {
+                username: username,
+                password: password
+            });
+            
+            if (response.status === 200 && response.data.token) {
+                authToken = response.data.token;
+                document.getElementById('tokenDisplay').style.display = 'block';
+                document.getElementById('tokenValue').textContent = authToken;
+                alert('登录成功！');
+            } else {
+                alert('登录失败: ' + JSON.stringify(response.data));
+            }
+        }
+        
+        // 获取当前用户信息
+        async function getCurrentUserProfile() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const response = await makeRequest('/api/users/profile', 'GET', null, true);
+            showResponse('getCurrentUserProfile', response);
+        }
+        
+        // 更新用户信息
+        async function updateUserProfile() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const username = document.getElementById('updateUsername').value;
+            const email = document.getElementById('updateEmail').value;
+            
+            if (!username && !email) {
+                alert('请至少填写一个字段');
+                return;
+            }
+            
+            const body = {};
+            if (username) body.username = username;
+            if (email) body.email = email;
+            
+            const response = await makeRequest('/api/users/profile', 'PUT', body, true);
+            showResponse('updateUserProfile', response);
+        }
+        
+        // 根据ID获取用户
+        async function getUserById() {
+            const userId = document.getElementById('getUserId').value;
+            
+            if (!userId) {
+                alert('请输入用户ID');
+                return;
+            }
+            
+            const response = await makeRequest(`/api/users/${userId}`, 'GET', null, true);
+            showResponse('getUserById', response);
+        }
+        
+        // 题目管理 API 函数
+        async function createQuestion() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const content = document.getElementById('questionContent').value;
+            const subject = document.getElementById('questionSubject').value;
+            const grade = document.getElementById('questionGrade').value;
+            const type = document.getElementById('questionType').value;
+            const answer = document.getElementById('questionAnswer').value;
+            
+            if (!content || !grade || !type || !answer) {
+                alert('请填写所有必填字段');
+                return;
+            }
+            
+            const response = await makeRequest('/api/questions', 'POST', {
+                content: content,
+                subject: subject,
+                grade: grade,
+                type: type,
+                answer: answer
+            }, true);
+            
+            showResponse('createQuestion', response);
+        }
+        
+        async function getAllQuestions() {
+            const page = document.getElementById('questionsPage').value;
+            const size = document.getElementById('questionsSize').value;
+            
+            const response = await makeRequest(`/api/questions?page=${page}&size=${size}`, 'GET', null, true);
+            showResponse('getAllQuestions', response);
+        }
+        
+        async function getQuestionsBySubject() {
+            const subject = document.getElementById('searchSubject').value;
+            const page = document.getElementById('subjectPage').value;
+            const size = document.getElementById('subjectSize').value;
+            
+            const response = await makeRequest(`/api/questions/subject/${subject}?page=${page}&size=${size}`, 'GET', null, true);
+            showResponse('getQuestionsBySubject', response);
+        }
+        
+        async function getRandomQuestions() {
+            const count = document.getElementById('randomCount').value;
+            const subject = document.getElementById('randomSubject').value;
+            const difficulty = document.getElementById('randomDifficulty').value;
+            
+            let url = `/api/questions/random?count=${count}&subject=${subject}`;
+            if (difficulty) {
+                url += `&difficulty=${difficulty}`;
+            }
+            
+            const response = await makeRequest(url, 'GET', null, true);
+            showResponse('getRandomQuestions', response);
+        }
+        
+        // 练习记录 API 函数
+        async function submitPractice() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const questionId = document.getElementById('practiceQuestionId').value;
+            const userAnswer = document.getElementById('practiceUserAnswer').value;
+            
+            if (!questionId || !userAnswer) {
+                alert('请填写题目ID和答案');
+                return;
+            }
+            
+            const response = await makeRequest('/api/practice/submit', 'POST', {
+                questionId: parseInt(questionId),
+                userAnswer: userAnswer
+            }, true);
+            
+            showResponse('submitPractice', response);
+        }
+        
+        async function getPracticeHistory() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const page = document.getElementById('practiceHistoryPage').value;
+            const size = document.getElementById('practiceHistorySize').value;
+            
+            const response = await makeRequest(`/api/practice/history?page=${page}&size=${size}`, 'GET', null, true);
+            showResponse('getPracticeHistory', response);
+        }
+        
+        async function getUserMistakes() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const response = await makeRequest('/api/practice/mistakes', 'GET', null, true);
+            showResponse('getUserMistakes', response);
+        }
+        
+        // 爬虫管理 API 函数
+        async function startCrawler() {
+            const response = await makeRequest('/spider/start', 'POST');
+            showResponse('startCrawler', response);
+        }
+        
+        async function getCrawlerProgress() {
+            const response = await makeRequest('/spider/progress', 'GET');
+            showResponse('getCrawlerProgress', response);
+        }
+        
+        // 试卷生成 API 函数
+        async function generatePaper() {
+            const subject = document.getElementById('paperSubject').value;
+            const grade = document.getElementById('paperGrade').value;
+            const questionType = document.getElementById('paperQuestionType').value;
+            const quantity = document.getElementById('paperQuantity').value;
+            const fileType = document.getElementById('paperFileType').value;
+            const template = document.getElementById('paperTemplate').value;
+            const title = document.getElementById('paperTitle').value;
+            
+            if (!subject || !grade || !questionType || !quantity || !fileType || !template) {
+                alert('请填写所有必填字段');
+                return;
+            }
+            
+            let url = `/api/paper/generate?subject=${encodeURIComponent(subject)}&grade=${encodeURIComponent(grade)}&questionType=${encodeURIComponent(questionType)}&quantity=${quantity}&fileType=${fileType}&template=${encodeURIComponent(template)}`;
+            
+            if (title) {
+                url += `&title=${encodeURIComponent(title)}`;
+            }
+            
+            try {
+                const response = await fetch(baseUrl + url);
+                
+                if (response.ok) {
+                    if (fileType === 'html') {
+                        // HTML 直接显示在新窗口
+                        const htmlContent = await response.text();
+                        const newWindow = window.open();
+                        newWindow.document.write(htmlContent);
+                        newWindow.document.close();
+                        
+                        showResponse('generatePaper', {
+                            status: response.status,
+                            statusText: response.statusText,
+                            data: 'HTML试卷已在新窗口中打开'
+                        });
+                    } else {
+                        // Word 和 PDF 文件下载
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = title || `试卷.${fileType === 'word' ? 'docx' : 'pdf'}`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        showResponse('generatePaper', {
+                            status: response.status,
+                            statusText: response.statusText,
+                            data: `${fileType.toUpperCase()}文件下载已开始`
+                        });
+                    }
+                } else {
+                    const errorData = await response.json();
+                    showResponse('generatePaper', {
+                        status: response.status,
+                        statusText: response.statusText,
+                        data: errorData
+                    });
+                }
+            } catch (error) {
+                showResponse('generatePaper', {
+                    status: 0,
+                    statusText: 'Network Error',
+                    data: error.message
+                });
+            }
+        }
+        
+        // 统计分析 API 函数
+        async function getUserStatistics() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const response = await makeRequest('/api/statistics', 'GET', null, true);
+            showResponse('getUserStatistics', response);
+        }
+        
+        async function getUserStatisticsByDateRange() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const startDate = document.getElementById('statsStartDate').value;
+            const endDate = document.getElementById('statsEndDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('请选择开始和结束日期');
+                return;
+            }
+            
+            const response = await makeRequest(`/api/statistics/date-range?startDate=${startDate}&endDate=${endDate}`, 'GET', null, true);
+            showResponse('getUserStatisticsByDateRange', response);
+        }
+        
+        // 错题管理 API 函数
+        async function getUserMistakesPage() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const page = document.getElementById('mistakesPage').value;
+            const size = document.getElementById('mistakesSize').value;
+            
+            const response = await makeRequest(`/api/mistakes?page=${page}&size=${size}`, 'GET', null, true);
+            showResponse('getUserMistakesPage', response);
+        }
+        
+        async function removeMistake() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const questionId = document.getElementById('removeMistakeQuestionId').value;
+            
+            if (!questionId) {
+                alert('请输入题目ID');
+                return;
+            }
+            
+            const response = await makeRequest(`/api/mistakes/${questionId}`, 'DELETE', null, true);
+            showResponse('removeMistake', response);
+        }
+        
+        async function checkMistakeExists() {
+            if (!authToken) {
+                alert('请先登录');
+                return;
+            }
+            
+            const questionId = document.getElementById('checkMistakeQuestionId').value;
+            
+            if (!questionId) {
+                alert('请输入题目ID');
+                return;
+            }
+            
+            const response = await makeRequest(`/api/mistakes/check/${questionId}`, 'GET', null, true);
+            showResponse('checkMistakeExists', response);
+        }
+        
+        // 爬取题目管理 API 函数
+        async function getAllCrawledQuestions() {
+            const page = document.getElementById('crawledQuestionsPage').value;
+            const size = document.getElementById('crawledQuestionsSize').value;
+            
+            const response = await makeRequest(`/api/crawled-questions?page=${page}&size=${size}`, 'GET');
+            showResponse('getAllCrawledQuestions', response);
+        }
+        
+        async function getCrawledQuestionsByFilter() {
+            const subject = document.getElementById('crawledFilterSubject').value;
+            const grade = document.getElementById('crawledFilterGrade').value;
+            const page = document.getElementById('crawledFilterPage').value;
+            const size = document.getElementById('crawledFilterSize').value;
+            
+            if (!grade) {
+                alert('请输入年级');
+                return;
+            }
+            
+            const response = await makeRequest(`/api/crawled-questions/filter?subject=${encodeURIComponent(subject)}&grade=${encodeURIComponent(grade)}&page=${page}&size=${size}`, 'GET');
+            showResponse('getCrawledQuestionsByFilter', response);
+        }
+        
+        // 页面加载完成后默认展开第一个section
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleSection('userApis');
+        });
+    </script>
+</body>
+</html> 

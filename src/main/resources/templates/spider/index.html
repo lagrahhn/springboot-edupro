@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爬虫控制面板 - EduPro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .progress {
+            height: 25px;
+        }
+        .task-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 0.25em 0.6em;
+        }
+        .status-PROCESSING {
+            background-color: #17a2b8;
+        }
+        .status-COMPLETED {
+            background-color: #28a745;
+        }
+        .status-ERROR {
+            background-color: #dc3545;
+        }
+        .subject-card {
+            margin-bottom: 20px;
+        }
+        .subject-content {
+            padding: 15px;
+        }
+        .subject-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .task-group {
+            margin-bottom: 10px;
+        }
+        .task-btn {
+            margin: 5px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h1 class="mb-4">爬虫控制面板</h1>
+        
+        <!-- 爬虫控制区域 -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">爬虫进度</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div th:if="${progress != null}" class="mb-3">
+                            <h6>当前进度：<span th:text="${progress.subject + ' - ' + progress.grade + ' - ' + progress.questionType}">初中英语 - 七年级上 - 单项选择</span></h6>
+                            <div class="progress mb-2">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" 
+                                     th:aria-valuenow="${progress.progressPercent}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100" 
+                                     th:style="'width: ' + ${progress.progressPercent} + '%'"
+                                     th:text="${progress.progressPercent + '%'}">0%</div>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <small>当前页: <span th:text="${progress.currentPage}">1</span> / <span th:text="${progress.totalPages}">?</span></small>
+                                <small>状态: <span class="badge" 
+                                      th:classappend="${'status-' + progress.status}" 
+                                      th:text="${progress.status == 'PROCESSING' ? '进行中' : (progress.status == 'COMPLETED' ? '已完成' : '错误')}">进行中</span></small>
+                            </div>
+                        </div>
+                        <div th:if="${progress == null}" class="alert alert-info">
+                            尚未有爬虫任务记录
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 学科题型选择 -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">爬虫任务</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12" th:if="${configs != null && !configs.empty}">
+                        <div class="accordion" id="subjectAccordion">
+                            <!-- 循环显示每个学科 -->
+                            <div class="accordion-item" th:each="config, configStat : ${configs}">
+                                <h2 class="accordion-header" th:id="'heading' + ${configStat.index}">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" 
+                                            th:data-bs-target="'#collapse' + ${configStat.index}"
+                                            aria-expanded="true" th:aria-controls="'collapse' + ${configStat.index}">
+                                        <span th:text="${config.title}">部编版(2024)英语</span>
+                                    </button>
+                                </h2>
+                                <div th:id="'collapse' + ${configStat.index}" class="accordion-collapse collapse" 
+                                     th:data-bs-parent="'#subjectAccordion'"
+                                     th:attr="aria-labelledby='heading' + ${configStat.index}">
+                                    <div class="accordion-body">
+                                        <!-- 年级选择 -->
+                                        <div class="task-group" th:each="grade : ${config.grades}">
+                                            <h6 th:text="${grade.name}">七年级上英语</h6>
+                                            <div class="btn-group flex-wrap">
+                                                <!-- 题型选择 -->
+                                                <button th:each="type : ${config.types}" 
+                                                        class="btn btn-outline-primary task-btn start-crawler-btn"
+                                                        th:data-header="${config.header}"
+                                                        th:data-url-code="${grade.code}"
+                                                        th:data-type-code="${type.code}"
+                                                        th:text="${type.name}">单项选择</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12" th:if="${configs == null || configs.empty}">
+                        <div class="alert alert-warning">
+                            未找到可用的爬虫配置
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 历史任务列表 -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">历史任务</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${tasks != null && !tasks.empty}">
+                    <div class="task-item" th:each="task : ${tasks}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 th:text="${task.subject + ' - ' + task.grade + ' - ' + task.questionType}">初中英语 - 七年级上 - 单项选择</h6>
+                                <small>
+                                    开始时间: <span th:text="${#temporals.format(task.startTime, 'yyyy-MM-dd HH:mm:ss')}">2023-05-20 09:00:00</span>
+                                    <th:block th:if="${task.endTime != null}">
+                                        , 结束时间: <span th:text="${#temporals.format(task.endTime, 'yyyy-MM-dd HH:mm:ss')}">2023-05-20 10:00:00</span>
+                                    </th:block>
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge status-badge" 
+                                      th:classappend="${'status-' + task.status}" 
+                                      th:text="${task.status == 'PROCESSING' ? '进行中' : (task.status == 'COMPLETED' ? '已完成' : '错误')}">进行中</span>
+                                <div>
+                                    <small>页数: <span th:text="${task.currentPage + '/' + task.totalPages}">1/10</span></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${tasks == null || tasks.empty}" class="alert alert-info">
+                    尚无历史任务记录
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载中Modal -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 id="loadingMessage">正在启动爬虫任务，请稍候...</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 启动爬虫
+            $('.start-crawler-btn').click(function() {
+                const header = $(this).data('header');
+                const urlCode = $(this).data('url-code');
+                const typeCode = $(this).data('type-code');
+                
+                // 显示加载中
+                $('#loadingMessage').text('正在启动爬虫任务: ' + $(this).text() + '，请稍候...');
+                $('#loadingModal').modal('show');
+                
+                $.ajax({
+                    url: '/spider/start-task',
+                    type: 'POST',
+                    data: {
+                        header: header,
+                        urlCode: urlCode,
+                        typeCode: typeCode
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            $('#loadingMessage').text(response.message + '，页面将在3秒后刷新...');
+                            // 启动后3秒刷新页面
+                            setTimeout(function() {
+                                location.reload();
+                            }, 3000);
+                        } else {
+                            $('#loadingMessage').text('启动失败：' + response.message);
+                            setTimeout(function() {
+                                $('#loadingModal').modal('hide');
+                            }, 2000);
+                        }
+                    },
+                    error: function() {
+                        $('#loadingMessage').text('请求失败，请稍后再试');
+                        setTimeout(function() {
+                            $('#loadingModal').modal('hide');
+                        }, 2000);
+                    }
+                });
+            });
+            
+            // 如果有正在进行的任务，定时更新进度
+            var isProcessing = false;
+            if ($('.progress-bar').length > 0) {
+                var statusText = $('.badge.status-badge').first().text();
+                isProcessing = statusText === '进行中';
+            }
+            
+            if (isProcessing) {
+                setInterval(function() {
+                    $.ajax({
+                        url: '/spider/progress',
+                        type: 'GET',
+                        success: function(progress) {
+                            if (progress) {
+                                $('.progress-bar').css('width', progress.progressPercent + '%');
+                                $('.progress-bar').text(progress.progressPercent + '%');
+                                $('.progress-bar').attr('aria-valuenow', progress.progressPercent);
+                                
+                                var statusText = progress.status === 'PROCESSING' ? '进行中' : 
+                                               (progress.status === 'COMPLETED' ? '已完成' : '错误');
+                                $('.badge.status-badge').first().text(statusText);
+                                
+                                $('small:contains("当前页")').html('当前页: ' + progress.currentPage + ' / ' + progress.totalPages);
+                                
+                                // 如果爬虫已完成或出错，刷新页面
+                                if (progress.status !== 'PROCESSING') {
+                                    setTimeout(function() {
+                                        location.reload();
+                                    }, 2000);
+                                }
+                            }
+                        }
+                    });
+                }, 5000); // 每5秒更新一次
+            }
+        });
+    </script>
+</body>
+</html> 

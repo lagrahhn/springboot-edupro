@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compact Question Display for PDF</title>
+    <style>
+        /* Reset box-sizing for consistent layout */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif; /* Using Inter font for a modern look */
+            margin: 0; /* Remove default body margin */
+            padding: 8px; /* Add a small overall padding to the page, reduced from 10px */
+            background-color: #f8f9fa; /* Lighter background */
+            font-size: 0.6em; /* Slightly smaller base font for more content, reduced from 0.88em */
+            line-height: 1.3; /* Tighter line height for the whole body, reduced from 1.35 */
+            color: #333;
+        }
+
+        h1 {
+            font-size: 1.5em; /* Smaller heading, reduced from 1.6em */
+            margin-top: 0;
+            margin-bottom: 12px; /* Reduced margin, from 15px */
+            color: #2c3e50;
+            text-align: center;
+            padding-bottom: 4px; /* Reduced padding */
+            border-bottom: 1px solid #eee;
+        }
+
+        .questions-container {
+            display: flex;
+            flex-direction: column; /* Stack cards vertically */
+            gap: 5px; /* Reduced gap between question cards, from 8px */
+        }
+
+        .question-card {
+            background-color: #fff;
+            border-radius: 6px; /* Slightly less rounded */
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); /* Even lighter shadow, reduced opacity */
+            padding: 10px 12px; /* Reduced padding inside cards, from 12px 15px */
+            break-inside: avoid; /* Prevent card from breaking across pages in PDF */
+            margin-bottom: 5px; /* Ensure a consistent small margin, reduced from 8px */
+        }
+
+        .question-number {
+            font-size: 0.95em; /* Adjusted to be slightly larger than base text, but still compact, reduced from 1em */
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 3px; /* Reduced margin, from 4px */
+        }
+
+        .question-text {
+            font-size: 0.9em; /* Slightly smaller question text, reduced from 0.95em */
+            margin-bottom: 6px; /* Reduced margin, from 8px */
+            line-height: 1.35; /* Tighter line height, reduced from 1.4 */
+            color: #333;
+        }
+
+        .options-table {
+            width: 100%;
+            border-collapse: collapse; /* Collapse borders for a cleaner look */
+            margin-bottom: 6px; /* Reduced margin, from 8px */
+        }
+
+        .options-table td {
+            padding: 3px 6px; /* Significantly reduced padding in options table, from 4px 8px */
+            font-size: 0.85em; /* Smaller option text, reduced from 0.9em */
+            vertical-align: top; /* Align options to top */
+            line-height: 1.25; /* Tighter line height for options, reduced from 1.3 */
+            color: #444;
+        }
+
+        /* Style for option letters (A., B., C., D.) if they are part of the text */
+        .options-table td strong {
+            font-weight: normal; /* Make option letters less bold if they are parsed as strong */
+        }
+
+        .topic-info {
+            font-size: 0.7em; /* Even smaller topic info, reduced from 0.75em */
+            color: #777;
+            margin-top: 6px; /* Reduced margin, from 8px */
+            padding-top: 4px; /* Reduced padding */
+            border-top: 1px dashed #eee; /* Lighter separator */
+        }
+    </style>
+</head>
+<body>
+
+<h1>English Questions</h1>
+
+<div id="questions-container" class="questions-container"></div>
+
+<script>
+    // Sample data for demonstration
+    const data = []
+
+    const questionsContainer = document.getElementById('questions-container');
+
+    // Loop through the data with an index to create sequential numbering
+    data.forEach((item, index) => {
+        const questionCard = document.createElement('div');
+        questionCard.classList.add('question-card');
+
+        // Add the question number
+        const questionNumber = document.createElement('div');
+        questionNumber.classList.add('question-number');
+        questionNumber.textContent = `Question ${index + 1}`; // index starts from 0, so add 1
+
+        // Extract question text (c3) and options (c4)
+        const questionText = item.c3;
+        const optionsHtml = item.c4;
+
+        // Create question text element
+        const pQuestionText = document.createElement('p');
+        pQuestionText.classList.add('question-text');
+        // Clean up the question text to remove existing numbers and options
+        // This regex handles numbers like "1.", "1. ", "1 .", etc., and then splits before "A．" or "A."
+        pQuestionText.textContent = questionText.replace(/^\s*\d+\s*[．.]?\s*/, '').split(/\s*[AＡ]\s*[．.]/)[0].trim();
+
+
+        // Create options table element
+        const optionsDiv = document.createElement('div');
+        optionsDiv.innerHTML = optionsHtml; // Insert the raw HTML for options
+        // Add class to the table if it exists
+        const table = optionsDiv.querySelector('table');
+        if (table) {
+            table.classList.add('options-table');
+        }
+
+
+        questionCard.appendChild(questionNumber);
+        questionCard.appendChild(pQuestionText);
+        questionCard.appendChild(optionsDiv);
+
+        questionsContainer.appendChild(questionCard);
+    });
+</script>
+
+</body>
+</html>

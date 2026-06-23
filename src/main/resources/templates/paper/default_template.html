@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">试卷标题</title>
+    <style>
+        body {
+            font-family: 'SimSun', serif;
+            margin: 20px;
+            line-height: 1.5;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .info {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+        .question {
+            margin-bottom: 15px;
+        }
+        .question-content {
+            margin-bottom: 5px;
+        }
+        .options {
+            margin-left: 20px;
+        }
+        .option {
+            margin-bottom: 5px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 30px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title" th:text="${title}">试卷标题</div>
+        <div class="info">
+            科目：<span th:text="${subject}">未知科目</span> &nbsp;&nbsp;
+            年级：<span th:text="${grade}">未知年级</span> &nbsp;&nbsp;
+            总分：100分 &nbsp;&nbsp;
+            时间：90分钟
+        </div>
+    </div>
+    
+    <div th:if="${questionsByType != null}">
+        <div class="section" th:each="entry : ${questionsByType}">
+            <div class="section-title" th:text="${entry.key}">题型</div>
+            <div class="question" th:each="question, qStat : ${entry.value}">
+                <div class="question-content">
+                    <span th:text="${qStat.count}">1</span>. 
+                    <span th:utext="${question.questionContent}">题目内容</span>
+                    <span th:if="${question.difficultyLevel != null}">
+                        （难度：<span th:text="${question.difficultyLevel}">中等</span>）
+                    </span>
+                </div>
+                
+                <div class="options" th:if="${question.optionsContent != null and !question.optionsContent.isEmpty()}">
+                    <div class="option" th:each="option : ${#strings.arraySplit(question.optionsContent, '\n')}">
+                        <span th:utext="${option}">选项内容</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:if="${questionsByType == null}">
+        <div class="section">
+            <div class="question" th:each="question, qStat : ${questions}">
+                <div class="question-content">
+                    <span th:text="${qStat.count}">1</span>. 
+                    <span th:utext="${question.questionContent}">题目内容</span>
+                    <span th:if="${question.difficultyLevel != null}">
+                        （难度：<span th:text="${question.difficultyLevel}">中等</span>）
+                    </span>
+                </div>
+                
+                <div class="options" th:if="${question.optionsContent != null and !question.optionsContent.isEmpty()}">
+                    <div class="option" th:each="option : ${#strings.arraySplit(question.optionsContent, '\n')}">
+                        <span th:utext="${option}">选项内容</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>试卷结束</p>
+        <p>EduPro题库管理系统自动生成</p>
+    </div>
+</body>
+</html> 
